@@ -1,0 +1,8 @@
+{
+  "name": "liars-dice-buckshot-roulette-mysqli-port",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/rules.test.mjs"
+  }
+}

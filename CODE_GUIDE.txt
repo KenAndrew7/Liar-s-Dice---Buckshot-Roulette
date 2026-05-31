@@ -1,0 +1,458 @@
+LIAR'S DICE - BUCKSHOT ROULETTE
+Easy Code Guide
+
+This file explains how the project works in simple terms.
+It is not meant to be a deep technical manual. It is a map so you can open the files and understand what each part is for.
+
+
+1. Big Picture
+
+The game is a browser game.
+
+That means the player opens a website, and most of the game runs inside the browser using HTML, CSS, and JavaScript.
+
+The game has two main parts:
+
+- The game itself
+- The leaderboard
+
+The game itself runs in the browser.
+The leaderboard talks to MongoDB through a Netlify serverless function.
+
+
+2. Important Folders
+
+The main deployed version is inside:
+
+php-port/
+
+Even though it says "php-port", the Netlify version now mostly uses static HTML and JavaScript.
+
+The most important folders are:
+
+php-port/public/
+This is the website that Netlify serves.
+
+php-port/public/assets/js/
+This contains the game logic, UI logic, 3D scene, audio, and leaderboard client code.
+
+php-port/public/assets/css/
+This contains the styling.
+
+php-port/netlify/functions/
+This contains the Netlify backend function for the leaderboard.
+
+php-port/server/
+This contains shared backend leaderboard code.
+
+
+3. The Main Files
+
+php-port/public/index.html
+
+This is the page Netlify shows when someone opens the game.
+
+It sets up:
+
+- the game screen
+- the UI templates
+- the game config, like max health, item names, and dice count
+- the script that starts the game
+
+Think of this file as the game table being set up before the player sits down.
+
+
+php-port/public/assets/js/game.js
+
+This is the main game controller.
+
+It keeps track of the current game state, like:
+
+- whose turn it is
+- player health
+- dealer health
+- dice values
+- the current bid
+- what shell is in the chamber
+- whether the game is paused
+- whether dev mode is on
+- leaderboard input
+
+Most button clicks eventually go through this file.
+
+Examples:
+
+- Start game
+- Submit bid
+- Call liar
+- Choose target
+- Pull trigger
+- Use item
+- Submit codename
+- Use dev mode buttons
+
+If the game feels stuck or a button does not work, this is usually one of the first files to check.
+
+
+php-port/public/assets/js/rules.js
+
+This file contains simpler game rules.
+
+It has helper functions for things like:
+
+- creating the starting player/dealer state
+- checking if a bid is valid
+- counting dice
+- applying the loaded die item
+- resolving a shot
+- applying dev mode shortcuts
+
+This file is easier to test because it does not depend heavily on the browser screen.
+
+Think of this file as the rulebook.
+
+
+php-port/public/assets/js/ui.js
+
+This file turns the current game state into visible UI.
+
+It decides what the player sees:
+
+- start screen
+- leaderboard
+- health bars
+- dice
+- bid panel
+- item buttons
+- pause menu
+- game over screen
+- dev mode panel
+
+It does not own the game rules. It mostly displays what game.js tells it to display.
+
+Think of this file as the person arranging cards, dice, buttons, and labels on the table.
+
+
+php-port/public/assets/js/scene.js
+
+This controls the 3D visuals.
+
+It uses Three.js to draw:
+
+- the table
+- the gun
+- the dice
+- camera movement
+- shooting animation
+- reloading animation
+- dice roll animation
+
+If something looks wrong visually, like the gun pointing wrong or the camera moving weirdly, check this file.
+
+Think of this file as the camera crew and stage effects.
+
+
+php-port/public/assets/js/audio.js
+
+This controls sound effects.
+
+It plays simple sounds for things like:
+
+- click
+- bang
+- blank shot
+- reload
+- dice or action sounds
+
+Think of this file as the soundboard.
+
+
+php-port/public/assets/js/leaderboard-api.js
+
+This is the browser-side leaderboard helper.
+
+It sends requests to the backend when the game needs to:
+
+- load leaderboard entries
+- save a new score
+
+On Netlify, it calls:
+
+/api/leaderboard
+
+On local PHP mode, it can still call:
+
+./api/leaderboard.php
+
+Think of this file as the messenger between the game and the leaderboard server.
+
+
+php-port/server/leaderboard-handler.mjs
+
+This is the main leaderboard backend logic.
+
+It talks to MongoDB.
+
+It handles:
+
+- getting leaderboard entries
+- saving a new score
+- checking duplicate codenames
+- returning useful error messages if MongoDB is unavailable
+
+Think of this file as the leaderboard manager.
+
+
+php-port/netlify/functions/leaderboard.mjs
+
+This is the Netlify function entry point.
+
+It is very small because it mostly sends the request to:
+
+php-port/server/leaderboard-handler.mjs
+
+Think of it as the front desk for Netlify. It receives the request and passes it to the leaderboard manager.
+
+
+php-port/public/assets/css/style.css
+
+This controls how the game looks.
+
+It handles:
+
+- layout
+- colors
+- panels
+- buttons
+- leaderboard styling
+- pause overlay
+- dev mode panel
+- responsive spacing
+
+If something is visible but cannot be clicked, check this file for pointer-events.
+
+
+4. How the Game Starts
+
+When the website opens:
+
+1. index.html loads the page.
+2. game.js starts a new GameApp.
+3. GameApp sets the first state to START.
+4. ui.js renders the title screen.
+5. scene.js starts the 3D scene in the background.
+6. leaderboard-api.js tries to load leaderboard entries.
+
+The player then presses SIGN WAIVER to start.
+
+
+5. Basic Game Flow
+
+The normal game flow is roughly:
+
+START
+The title screen is shown.
+
+RELOAD
+The gun is loaded with live and blank shells.
+
+ROLL
+The player and dealer roll dice.
+
+PLAYER_TURN
+The player can bid, call liar, or use items.
+
+DEALER_TURN
+The dealer decides whether to raise the bid or call liar.
+
+REVEAL
+Dice are revealed and the winner of the liar call is decided.
+
+AIM_SELECT
+The gun holder chooses who to aim at.
+
+SHOOT
+The shot is ready.
+
+SHOOTING_ANIMATION
+The animation plays.
+
+GAME_OVER
+The player can submit a codename and score.
+
+
+6. What Dev Mode Does
+
+Dev mode is for testing faster.
+
+The DEV button shows debug info and shortcut buttons.
+
+The dev buttons include:
+
+NEXT
+Skips or advances slow states.
+
+LIVE
+Forces the current chamber to be live.
+
+BLANK
+Forces the current chamber to be blank.
+
+ITEMS
+Gives test items quickly.
+
+DEALER 1HP
+Sets dealer health low.
+
+YOU 1HP
+Sets player health low.
+
+HEAL
+Restores the player.
+
+WIN
+Jumps to a win ending.
+
+LOSE
+Jumps to a loss ending.
+
+Most dev button behavior is handled in:
+
+php-port/public/assets/js/game.js
+
+The state changes for dev tools are helped by:
+
+php-port/public/assets/js/rules.js
+
+
+7. How Leaderboard Works
+
+When the game ends:
+
+1. The player enters a codename.
+2. game.js sends the score using leaderboard-api.js.
+3. leaderboard-api.js calls /api/leaderboard.
+4. Netlify runs the leaderboard function.
+5. leaderboard-handler.mjs tries to save the score to MongoDB.
+6. If it succeeds, the leaderboard can show the score later.
+
+The important Netlify environment variable is:
+
+MONGO_URI
+
+This should contain the MongoDB connection string.
+
+MongoDB Atlas also needs Network Access to allow Netlify to connect.
+For testing, 0.0.0.0/0 allows all IPs.
+
+
+8. Common Problems
+
+Problem:
+The leaderboard shows an error or does not save.
+
+Check:
+
+- Is MONGO_URI set in Netlify?
+- Was the site redeployed after setting it?
+- Does MongoDB Atlas Network Access allow connections?
+- Is the database password correct?
+
+
+Problem:
+A button appears but cannot be clicked.
+
+Check:
+
+- style.css
+- pointer-events rules
+- whether #ui-root is blocking or allowing clicks
+
+
+Problem:
+The game freezes during shooting.
+
+Check:
+
+- game.js pullTrigger()
+- scene.js playShoot()
+
+There is already a safety fallback in game.js so the game should not stay stuck forever if the animation callback fails.
+
+
+Problem:
+The 3D scene looks broken.
+
+Check:
+
+- scene.js
+- browser console errors
+- whether Three.js loaded from the CDN
+
+
+9. Simple Rule For Editing
+
+If you want to change gameplay rules, check:
+
+rules.js
+game.js
+
+If you want to change what the player sees, check:
+
+ui.js
+index.html
+style.css
+
+If you want to change 3D animations, check:
+
+scene.js
+
+If you want to change leaderboard saving/loading, check:
+
+leaderboard-api.js
+server/leaderboard-handler.mjs
+netlify/functions/leaderboard.mjs
+
+
+10. Quick Mental Model
+
+game.js is the boss.
+rules.js is the rulebook.
+ui.js draws the interface.
+scene.js draws the 3D table.
+audio.js plays sounds.
+leaderboard-api.js sends leaderboard requests.
+leaderboard-handler.mjs talks to MongoDB.
+style.css controls how everything looks and clicks.
+
+
+11. Deployment Notes
+
+The live site is hosted on Netlify.
+
+The deployed site uses:
+
+php-port/public/index.html
+php-port/public/assets/
+php-port/netlify/functions/leaderboard.mjs
+php-port/server/leaderboard-handler.mjs
+
+After changing code, redeploy to Netlify.
+
+After changing Netlify environment variables, redeploy too.
+
+
+12. Good Files To Open First
+
+If you are learning the project, open these in this order:
+
+1. php-port/public/index.html
+2. php-port/public/assets/js/game.js
+3. php-port/public/assets/js/rules.js
+4. php-port/public/assets/js/ui.js
+5. php-port/public/assets/js/scene.js
+6. php-port/public/assets/js/leaderboard-api.js
+7. php-port/server/leaderboard-handler.mjs
+
+You do not need to understand everything at once.
+Start with the game state in game.js, then follow one button click at a time.

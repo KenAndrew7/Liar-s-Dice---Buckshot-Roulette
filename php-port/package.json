@@ -1,0 +1,12 @@
+{
+  "name": "liars-dice-buckshot-roulette-php-port",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mongodb": "^6.18.0"
+  },
+  "scripts": {
+    "test": "node --test tests/rules.test.mjs",
+    "start:static": "npx serve public -l 8080"
+  }
+}
